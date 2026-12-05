@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { getPageSeo, itemDescription, renderSeoHead, SITE_URL } from './seo'
+import { halls } from './halls'
+import type { Hours } from './hours'
+import { closedHallDescription, getPageSeo, itemDescription, renderSeoHead, SITE_URL } from './seo'
 
 describe('page SEO metadata', () => {
   it('uses the production origin and excludes query strings from route canonicals', () => {
@@ -53,5 +55,12 @@ describe('page SEO metadata', () => {
     const html = renderSeoHead(getPageSeo('/items/17', '<b>Food & "More"</b>'))
     expect(html).toContain('&lt;b&gt;Food &amp; &quot;More&quot;&lt;/b&gt;')
     expect(html).not.toContain('<b>Food')
+  })
+
+  it('describes a closed hall without changing its title', () => {
+    const tbd: Hours = { hall_id: 19, date: '2027-01-23', meal: 'Breakfast', label: '', status: 'tbd', opens: null, closes: null }
+    const description = closedHallDescription(halls[2], tbd)
+    expect(description).toBe("Yahentamitsi Dining Hall (the Y) at UMD is closed today. Closed through Fri, Jan 22. Hours from Sat, Jan 23 onward haven't been posted yet. See its weekly hours, past menus, nutrition facts, allergens, and student ratings.")
+    expect(getPageSeo('/halls/yahentamitsi', 'Yahentamitsi', description).title).toBe('UMD Yahentamitsi (the Y) Dining Hall Menu & Hours Today · TerpsDining')
   })
 })
