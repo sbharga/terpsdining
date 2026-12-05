@@ -29,7 +29,7 @@ function MealList({ rows, now }: { rows: Hours[]; now?: number }) {
 }
 
 // Status band for every hall with its meal times as a full list.
-export function HoursBoard({ halls, rows, now, heading: Heading = 'h2' }: { halls: Hall[]; rows?: Hours[]; now?: number; heading?: 'h2' | 'h3' }) {
+export function HoursBoard({ halls, rows, now, notes, heading: Heading = 'h2' }: { halls: Hall[]; rows?: Hours[]; now?: number; notes?: ReadonlyMap<number, string>; heading?: 'h2' | 'h3' }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       {halls.map(hall => {
@@ -40,6 +40,7 @@ export function HoursBoard({ halls, rows, now, heading: Heading = 'h2' }: { hall
               <Heading className="font-display text-xl font-bold"><Link to={`/halls/${hall.slug}`} className="after:absolute after:inset-0 hover:underline">{hall.name}</Link></Heading>
             </div>
             {hallRows && <MealList rows={hallRows} now={now} />}
+            {notes?.has(hall.id) && <p className="border-t border-line px-5 py-3 text-sm text-muted">{notes.get(hall.id)}</p>}
           </article>
         )
       })}

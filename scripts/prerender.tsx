@@ -5,11 +5,12 @@ import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { Database } from '../src/lib/database.types'
 import { addDays, todayET } from '../src/lib/dates'
-import { getPageSeo, itemDescription, renderSeoHead, SITE_URL } from '../src/lib/seo'
+import { closedHallDescription, getPageSeo, HOME_CLOSED_DESCRIPTION, itemDescription, renderSeoHead, SITE_URL } from '../src/lib/seo'
 import { db } from '../src/lib/supabase'
 import { halls } from '../src/lib/halls'
 import { groupByInitial } from '../src/lib/directory'
-import { directoryQuery, hoursQuery, popularQuery, hallMenuQuery, itemQuery, historyQuery, type ItemHistoryRow, type ItemWithAliases } from '../src/api/queries'
+import { closedAllDay } from '../src/lib/hours'
+import { directoryQuery, hoursQuery, popularQuery, hallMenuQuery, itemQuery, historyQuery, lastMenuDateQuery, nextServiceQuery, type ItemHistoryRow, type ItemWithAliases } from '../src/api/queries'
 import Layout from '../src/components/Layout'
 import { NotFound } from '../src/components/UI'
 import Home from '../src/pages/Home'
@@ -76,7 +77,9 @@ async function writePage(path: string, pathname: string, title?: string, seoPath
   await writeFile(file, withSeo(seoPath, title, markup, state, redirect, description))
 }
 
-await queryClient.fetchQuery(hoursQuery(today, endOfWeek))
+const weekHours = await queryClient.fetchQuery(hoursQuery(today, endOfWeek))
+const nextService = await queryClient.fetchQuery(nextServiceQuery(today))
+const nextKey = nextServiceQuery(today).queryKey
 const catalog = await fetchCatalog()
 const aliasesByMain = new Map<string, ItemRow[]>()
 for (const item of catalog) if (item.canonical_id !== null) aliasesByMain.set(item.canonical_id, [...(aliasesByMain.get(item.canonical_id) ?? []), item])
@@ -84,7 +87,8 @@ const byId = new Map(catalog.map(item => [item.id, item]))
 const mainItems = catalog.filter(item => item.canonical_id === null)
 const withAliases = (item: ItemRow, aliases: ItemRow[]): ItemWithAliases => ({ ...item, aliases })
 await queryClient.fetchQuery(popularQuery(today))
-await writePage('index.html', '/', undefined, '/', [hoursQuery(today, endOfWeek).queryKey, popularQuery(today).queryKey])
+const closedHalls = halls.filter(hall => closedAllDay(weekHours, hall.id, today))
+await writePage('index.html', '/', undefined, '/', [hoursQuery(today, endOfWeek).queryKey, popularQuery(today).queryKey, ...(closedHalls.length ? [nextKey] : [])], undefined, closedHalls.length === halls.length ? HOME_CLOSED_DESCRIPTION : undefined)
 await writePage('hours.html', '/hours', undefined, '/hours', [hoursQuery(today, endOfWeek).queryKey])
 await writePage('privacy.html', '/privacy')
 await writePage('terms.html', '/terms')
@@ -96,9 +100,12 @@ await writePage('account.html', '/account')
 const sitemap: Array<{ loc: string; lastmod?: string }> = [{ loc: `${SITE_URL}/`, lastmod: today }, { loc: `${SITE_URL}/hours`, lastmod: today }, { loc: `${SITE_URL}/search` }, { loc: `${SITE_URL}/privacy` }, { loc: `${SITE_URL}/terms` }]
 for (const hall of halls) {
   await queryClient.fetchQuery(hallMenuQuery(hall.id, today))
-  await writePage(`halls/${encodeURIComponent(hall.slug)}.html`, `/halls/${hall.slug}`, hall.name, `/halls/${hall.slug}`, [hoursQuery(today, endOfWeek).queryKey, hallMenuQuery(hall.id, today).queryKey])
+  const closed = closedAllDay(weekHours, hall.id, today)
+  if (closed) await queryClient.fetchQuery(lastMenuDateQuery(hall.id, today))
+  await writePage(`halls/${encodeURIComponent(hall.slug)}.html`, `/halls/${hall.slug}`, hall.name, `/halls/${hall.slug}`, [hoursQuery(today, endOfWeek).queryKey, hallMenuQuery(hall.id, today).queryKey, ...(closed ? [nextKey, lastMenuDateQuery(hall.id, today).queryKey] : [])], undefined, closed ? closedHallDescription(hall, nextService.find(row => row.hall_id === hall.id)) : undefined)
   sitemap.push({ loc: `${SITE_URL}/halls/${encodeURIComponent(hall.slug)}`, lastmod: today })
   queryClient.removeQueries({ queryKey: ['hallMenu', hall.id, today] })
+  queryClient.removeQueries({ queryKey: ['lastMenuDate', hall.id, today] })
 }
 
 for (let start = 0; start < mainItems.length; start += 100) {

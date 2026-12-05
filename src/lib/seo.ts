@@ -1,5 +1,6 @@
 import type { Database } from './database.types'
-import { halls } from './halls'
+import { halls, type Hall } from './halls'
+import { reopeningNote, type Hours } from './hours'
 import { nutritionDetails } from './nutrition'
 
 export const SITE_URL = 'https://terpsdining.app'
@@ -18,6 +19,10 @@ const DEFAULT_IMAGE = `${SITE_URL}/social.png`
 const DEFAULT_IMAGE_ALT = 'TerpsDining — University of Maryland dining menus and hours'
 const SITE_TITLE = 'TerpsDining'
 const HOME_DESCRIPTION = 'Menus, hours, nutrition facts, and allergens for UMD’s dining halls (Yahentamitsi, South Campus, 251 North), with student ratings on every dish.'
+export const HOME_CLOSED_DESCRIPTION = 'UMD’s dining halls (Yahentamitsi, South Campus, 251 North) are closed today. See when each hall reopens, plus past menus, nutrition facts, allergens, and student ratings.'
+export function closedHallDescription(hall: Hall, next: Hours | undefined): string {
+  return `${hall.name} Dining Hall${hall.nickname ? ` (${hall.nickname})` : ''} at UMD is closed today. ${reopeningNote(next)} See its weekly hours, past menus, nutrition facts, allergens, and student ratings.`
+}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, character => ({

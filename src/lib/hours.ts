@@ -1,4 +1,5 @@
 import type { Database } from './database.types'
+import { addDays, formatDay } from './dates'
 export type Hours = Database['public']['Tables']['hours']['Row']
 export type Meal = Database['public']['Enums']['meal']
 export const meals: Meal[] = ['Breakfast', 'Lunch', 'Dinner']
@@ -12,6 +13,17 @@ export function hoursLabel(row: Hours | undefined): string {
   return row?.status === 'open' && row.opens && row.closes
     ? `${formatTime(row.opens)}–${formatTime(row.closes)}`
     : row?.status === 'closed' ? 'Closed' : 'TBD'
+}
+// A hall is closed on a date when it has hours rows for that date and every one is Closed. No rows means unknown, not closed.
+export function closedAllDay(rows: Hours[], hallId: number, date: string): boolean {
+  const day = rows.filter(row => row.hall_id === hallId && row.date === date)
+  return day.length > 0 && day.every(row => row.status === 'closed')
+}
+// `next` is the hall's first hours row on or after today that is not Closed; undefined when the sheet has none.
+export function reopeningNote(next: Hours | undefined): string {
+  if (!next) return 'No reopening date has been posted yet.'
+  if (next.status === 'open' && next.opens) return `Reopens ${formatDay(next.date)} at ${formatTime(next.opens)} for ${next.meal.toLowerCase()}.`
+  return `Closed through ${formatDay(addDays(next.date, -1))}. Hours from ${formatDay(next.date)} onward haven't been posted yet.`
 }
 export function mealStatus(row: Hours, nowMin: number): MealStatus {
   if (row.status !== 'open' || !row.opens || !row.closes) return row.status === 'closed' ? 'closed' : 'tbd'

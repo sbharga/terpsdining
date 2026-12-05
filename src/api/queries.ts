@@ -6,6 +6,7 @@ import type { Meal } from '../lib/hours'
 import type { Database } from '../lib/database.types'
 import { groupByInitial, type DirectoryGroup, type DirectoryItem } from '../lib/directory'
 import { todayET } from '../lib/dates'
+import { halls } from '../lib/halls'
 export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 5 * 60_000 } } })
 export type ItemHistoryRow = { date: string; meal: Meal; station: string; recipe_id: string | null; hall: { slug: string; name: string } | null }
 type ItemRow = Database['public']['Tables']['items']['Row']
@@ -20,6 +21,26 @@ export const hoursQuery = (from: string, to: string) => queryOptions({
     const { data, error } = await db.from('hours').select('*').gte('date', from).lte('date', to)
     if (error) throw error
     return data
+  },
+})
+// Per hall, the first hours row on or after `from` that is not Closed (open or TBD): when each hall comes back.
+export const nextServiceQuery = (from: string) => queryOptions({
+  queryKey: ['nextService', from] as const,
+  staleTime: 15 * 60_000,
+  queryFn: async () => {
+    const results = await Promise.all(halls.map(hall => db.from('hours').select('*').eq('hall_id', hall.id).gte('date', from).neq('status', 'closed').order('date').order('meal').limit(1)))
+    for (const { error } of results) if (error) throw error
+    return results.flatMap(({ data }) => data ?? [])
+  },
+})
+// The most recent date before `before` with any offering at the hall, or null.
+export const lastMenuDateQuery = (hallId: number, before: string) => queryOptions({
+  queryKey: ['lastMenuDate', hallId, before] as const,
+  staleTime: 30 * 60_000,
+  queryFn: async () => {
+    const { data, error } = await db.from('offerings').select('date').eq('hall_id', hallId).lt('date', before).order('date', { ascending: false }).limit(1)
+    if (error) throw error
+    return data[0]?.date ?? null
   },
 })
 export const hallMenuQuery = (hallId: number, date: string) => queryOptions({
@@ -75,6 +96,8 @@ export const directoryQuery = () => queryOptions({
 export function useHours(from: string, to: string, enabled = true) { return useQuery({ ...hoursQuery(from, to), enabled }) }
 export function useHallMenu(hallId: number, date: string) { return useQuery(hallMenuQuery(hallId, date)) }
 export function usePopular(date: string) { return useQuery(popularQuery(date)) }
+export function useNextService(from: string, enabled: boolean) { return useQuery({ ...nextServiceQuery(from), enabled }) }
+export function useLastMenuDate(hallId: number, before: string, enabled: boolean) { return useQuery({ ...lastMenuDateQuery(hallId, before), enabled }) }
 export function useDirectory(enabled: boolean) { return useQuery({ ...directoryQuery(), enabled }) }
 export function useSearch(q: string, page: number, date: string, filters: { diet: string[]; avoid: string[] }) {
   return useQuery({ queryKey: ['search', q, page, date, filters.diet, filters.avoid], enabled: q.trim().length >= 2, placeholderData: keepPreviousData, queryFn: async () => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Clock, Heart, ListFilter, Soup, Trophy } from 'lucide-react'
-import { useFavoriteIds, useHallMenu, useHours, useSession } from '../api/queries'
+import { ArrowLeft, CalendarX, Clock, Heart, ListFilter, Soup, Trophy } from 'lucide-react'
+import { useFavoriteIds, useHallMenu, useHours, useLastMenuDate, useNextService, useSession } from '../api/queries'
 import { DatePager, EmptyState, ErrorNote, ItemList, ItemRow, Loading, MealIcon, NotFound, PageTitle, SectionHeading, StatusPill } from '../components/UI'
 import { FiltersButton, FiltersPanel } from '../components/Filters'
 import { IslandDock } from '../components/Layout'
@@ -9,11 +9,12 @@ import { HallMap } from '../components/HallMap'
 import { PlateBar, PlateButton } from '../components/Plate'
 import { WeekTable } from '../components/HoursViz'
 import { halls, type Hall } from '../lib/halls'
-import { addDays, parseDateParam, todayET, useNowMinutesET } from '../lib/dates'
-import { defaultMeal, hallStatus, hoursLabel, mealWithMenu, meals, type Meal } from '../lib/hours'
+import { addDays, formatDay, parseDateParam, todayET, useNowMinutesET } from '../lib/dates'
+import { closedAllDay, defaultMeal, hallStatus, hoursLabel, mealWithMenu, meals, reopeningNote, type Meal } from '../lib/hours'
 import { cardClass, hallTone, linkClass, mealTones, nameTone, titleClass, tones } from '../lib/theme'
 import { useFilterParams } from '../lib/filters'
 import { filterItems, groupByStation, pickFavorites, rankTopRated } from '../lib/menu'
+import { closedHallDescription } from '../lib/seo'
 
 export default function Hall() {
   const { slug } = useParams()
@@ -54,6 +55,10 @@ function HallMenu({ hall }: { hall: Hall }) {
   const hours = inWeek ? weekHours : dayHours
   const menu = useHallMenu(hall.id, date)
   const rows = (hours.data ?? []).filter(row => row.hall_id === hall.id && row.date === date)
+  const closedToday = date === today && hours.isSuccess && closedAllDay(hours.data, hall.id, today)
+  const nextService = useNextService(today, closedToday)
+  const lastMenu = useLastMenuDate(hall.id, today, closedToday)
+  const next = nextService.data?.find(row => row.hall_id === hall.id)
   const menuMeals = new Set((menu.data ?? []).flatMap(row => row.item ? [row.meal] : []))
   const meal = meals.find(value => value === params.get('meal')) ?? mealWithMenu(defaultMeal(rows, now ?? 0, date === today), menuMeals)
   const filters = useFilterParams()
@@ -79,7 +84,7 @@ function HallMenu({ hall }: { hall: Hall }) {
 
   return (
     <>
-      <PageTitle title={hall.name} />
+      <PageTitle title={hall.name} description={closedToday && nextService.isSuccess ? closedHallDescription(hall, next) : undefined} />
       <header className={`rounded-3xl p-5 text-on-tone sm:p-8 ${hallTone(hall.slug).solid}`}>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <Link to="/" className="hit inline-flex items-center gap-1 text-sm font-medium text-on-tone/80 hover:text-on-tone"><ArrowLeft size={16} aria-hidden="true" />All halls</Link>
@@ -119,7 +124,12 @@ function HallMenu({ hall }: { hall: Hall }) {
               </div>
             </section>
           )}
-          {mealRows.length === 0 ? <EmptyState icon={Soup} title="No menu posted">Try another meal or day.</EmptyState> : stations.length === 0 ? <EmptyState icon={ListFilter} title="No items match filters"><button type="button" onClick={filters.clear} className={`hit ${linkClass}`}>Clear filters</button></EmptyState> : stations.map(([station, items], index) => (
+          {mealRows.length === 0 ? closedToday ? (
+            <EmptyState icon={CalendarX} title={`${hall.name} is closed today`}>
+              {nextService.isSuccess && <p>{reopeningNote(next)}</p>}
+              {lastMenu.data && <p className="mt-2"><Link to={{ search: `?date=${lastMenu.data}` }} className={`hit ${linkClass}`}>See the last menu served ({formatDay(lastMenu.data)})</Link></p>}
+            </EmptyState>
+          ) : <EmptyState icon={Soup} title="No menu posted">Try another meal or day.</EmptyState> : stations.length === 0 ? <EmptyState icon={ListFilter} title="No items match filters"><button type="button" onClick={filters.clear} className={`hit ${linkClass}`}>Clear filters</button></EmptyState> : stations.map(([station, items], index) => (
             <section key={station} id={`station-${index}`} className="mt-10 scroll-mt-36" aria-labelledby={`station-${index}-heading`}>
               <SectionHeading id={`station-${index}-heading`} dot={nameTone(station).dot} count={items.length}>{station}</SectionHeading>
               <div className="mt-4">
