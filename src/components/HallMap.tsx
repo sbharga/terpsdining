@@ -185,7 +185,7 @@ export function HallMap({ slug, title, stations, onJump }: {
               )
               return (
                 <a key={area.id} href={`#station-${index}`} aria-label={area.lines.join(' ')} className="group" onClick={jump(`station-${index}`)}>
-                  <path d={area.shape} className="fill-brand-soft stroke-brand transition group-hover:fill-brand/20 group-focus-visible:fill-brand/20" strokeWidth={1.5} />
+                  <path d={area.shape} className="fill-brand-soft stroke-brand transition group-hover:fill-brand-soft-2 group-focus-visible:fill-brand-soft-2" strokeWidth={1.5} />
                   {area.hit && <path d={area.hit} fill="transparent" />}
                   <text x={area.x} y={area.y} textAnchor={area.anchor} fontSize={size} className="fill-brand font-semibold">{lines}</text>
                 </a>

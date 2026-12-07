@@ -24,6 +24,7 @@ Tokens are defined in `src/index.css` and exposed to Tailwind as `bg-canvas`, `t
 | `brand` | `#e21833` | `#ff6370` | Primary actions, links, single-select selection, the app icon tile |
 | `brand-ink` | `#ffffff` | `#18181b` | Text on `brand` |
 | `brand-soft` | 10% brand over surface | 10% brand over surface | Pressed toggle chips, active filter fills |
+| `brand-soft-2` | 20% brand over surface | 20% brand over surface | Hover and focus fill for hall map stations |
 | `on-tone` | `#18181b` | `#18181b` | Text on a tone `solid` fill; the same in both modes |
 | `success` | `#1f7a3a` | `#69db7c` | Open, served today, "now" |
 | `success-soft` | 10% success over surface | 10% success over surface | Open-row fill, high rating pill |

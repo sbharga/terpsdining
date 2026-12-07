@@ -136,7 +136,7 @@ export function ItemRow({ item, children, favorite = false, action }: { item: Ca
   const image = imageUrl(item.image_path, 'thumb')
   const dietary = item.dietary.includes('vegan') ? item.dietary.filter(tag => tag !== 'vegetarian') : item.dietary
   const rated = item.rating_count > 0 && item.rating_avg !== null
-  return <li className="flex items-center bg-surface"><Link to={`/items/${item.id}`} onPointerEnter={() => { window.clearTimeout(prefetchTimer.current); prefetchTimer.current = window.setTimeout(() => prefetchItem(client, item.id), 150) }} onPointerLeave={() => window.clearTimeout(prefetchTimer.current)} onFocus={() => prefetchItem(client, item.id)} className="group flex min-w-0 flex-1 items-center gap-4 px-4 py-4 transition hover:bg-surface-2/60">
+  return <li className="flex items-center bg-surface"><Link to={`/items/${item.id}`} onPointerEnter={() => { window.clearTimeout(prefetchTimer.current); prefetchTimer.current = window.setTimeout(() => prefetchItem(client, item.id), 150) }} onPointerLeave={() => window.clearTimeout(prefetchTimer.current)} onFocus={() => prefetchItem(client, item.id)} className="peer group flex min-w-0 flex-1 items-center gap-4 px-4 py-4 transition hover:bg-surface-2/60">
     {image ? <img src={image} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-2xl object-cover" /> : <FoodSwatch name={item.name} className="h-16 w-16 rounded-2xl text-2xl" />}
     <div className="min-w-0 flex-1">
       <h3 className="font-semibold leading-snug group-hover:text-brand">{item.name}{favorite && <><Heart size={14} fill="currentColor" aria-hidden="true" className={`ml-1.5 inline align-[-2px] ${tones.berry.text}`} /><span className="sr-only"> (favorite)</span></>}</h3>
@@ -147,7 +147,7 @@ export function ItemRow({ item, children, favorite = false, action }: { item: Ca
       </p>}
       {children}
     </div>
-  </Link>{action && <div className="shrink-0 pr-4">{action}</div>}</li>
+  </Link>{action && <div className="flex shrink-0 items-center self-stretch pr-4 transition peer-hover:bg-surface-2/60">{action}</div>}</li>
 }
 export function StarRating({ value, onChange, disabled = false }: { value: number | null; onChange: (value: number | null) => void; disabled?: boolean }) {
   return <div><div role="radiogroup" aria-label="Your rating" className="flex gap-1">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`Rate ${n} stars`} disabled={disabled} onClick={() => onChange(n === value ? null : n)} className="grid h-11 w-11 place-items-center rounded-full transition hover:bg-surface-2 disabled:opacity-50"><Star size={32} aria-hidden="true" fill={n <= (value ?? 0) ? 'currentColor' : 'none'} className={n <= (value ?? 0) ? 'text-star' : 'text-muted/40'} /></button>)}</div><p className="mt-2 text-sm text-muted">{value ? `You rated this ${value}/5 · tap it again to clear` : 'Tap a star to rate'}</p></div>
