@@ -42,7 +42,62 @@ CI runs the same commands on every push and pull request.
 
 ## Commit messages
 
-Write one imperative sentence that summarizes the change, such as "Show home hours as per-hall meal lists".
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Pull request titles use the same header format, because a squash merge turns the title into the commit header.
+
+```text
+type(scope): description
+
+- Optional body bullet
+- Another bullet, wrapped at 72 characters with continuation lines
+  indented two spaces
+```
+
+**Header**
+
+- The whole header is at most 72 characters.
+- The description is imperative ("add", not "added" or "adds"), starts lowercase, and has no trailing period or `;`. Proper nouns, acronyms, and code names keep their case (UMD, Supabase, README, `DatePager`).
+- A header names one primary change. List any other parts in the body.
+
+**Types**
+
+| Type | Use for |
+|---|---|
+| `feat` | New or changed user-visible behavior, content, or UI, including visual redesigns and removing UI |
+| `fix` | Correcting broken or wrong behavior |
+| `perf` | Speed, payload, or request-count improvements |
+| `refactor` | Restructuring code with no behavior change |
+| `docs` | README, `docs/`, `AGENTS.md`, and comment-only changes |
+| `test` | Adding or changing tests only |
+| `build` | Dependencies, lockfiles, and build or package configuration |
+| `ci` | `.github/workflows/` |
+| `chore` | Repository housekeeping such as `.gitignore` |
+| `revert` | Reverting an earlier commit |
+
+Do not use `style`, because it is easily confused with CSS. Visual changes are `feat` or `fix`.
+
+**Scopes** are optional. Use at most one, from this list, and omit the scope when a change spans several areas.
+
+| Scope | Area |
+|---|---|
+| `home` | Home page |
+| `hall` | Hall pages, hall maps, and the meal switcher |
+| `item` | Item pages, nutrition, ingredients, recipes, and item history |
+| `search` | Search page and the A–Z directory |
+| `hours` | Hours page and hours display |
+| `account` | Sign-in, the account page, and favorites |
+| `plate` | Plate nutrition calculator |
+| `ui` | Shared shell, theme, nav, footer, primitives, and icons |
+| `seo` | Titles, meta descriptions, canonicals, sitemap, and structured data |
+| `scraper` | `scraper/` |
+| `db` | `supabase/` migrations and configuration |
+| `api` | Vercel functions in `api/` |
+| `deps` | Dependency updates, used with `build` |
+
+**Body** is optional. Add it after one blank line as `- ` bullets that start with a capital letter and have no trailing period. Explain what changed and why. Small single-purpose changes need no body.
+
+**Reverts** use `revert: <header of the reverted commit>` with the body `This reverts commit <full SHA>.`, which `git revert` produces once you edit the header.
+
+Dependabot commits keep the messages Dependabot generates.
 
 ## Questions
 

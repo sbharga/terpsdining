@@ -69,4 +69,9 @@ Scraper, from `scraper/` (Python 3.13, uv):
 
 ## Commit messages
 
-Write one imperative sentence that summarizes the change, in the style of the existing history (for example, "Show home hours as per-hall meal lists").
+Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): description`, for example `feat(hall): show closure notices for closed halls`. The full rules are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md#commit-messages).
+
+- Header at most 72 characters. The description is imperative, starts lowercase (proper nouns and code names keep their case), and has no trailing period or `;`.
+- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`. Do not use `style`.
+- Scope is optional and is one of `home`, `hall`, `item`, `search`, `hours`, `account`, `plate`, `ui`, `seo`, `scraper`, `db`, `api`, `deps`. Omit it when the change spans several areas.
+- Body is optional: a blank line, then `- ` bullets in sentence case with no trailing period, wrapped at 72 characters.
