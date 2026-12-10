@@ -125,6 +125,7 @@ export function getPageSeo(pathname: string, title?: string, customDescription?:
     const item = title?.trim() || 'Dining Menu Item'
     pageTitle = `${item}: UMD Dining Nutrition & Allergens`
     description = `${item} nutrition facts, ingredients, allergens, and recent serving dates at University of Maryland (UMD) dining halls.`
+    robots = 'noindex,follow'
     jsonLd = breadcrumbs([HOME_CRUMB, ['Foods A–Z', '/search'], [item, path]])
   } else {
     pageTitle = title?.trim() || 'Page Not Found'

@@ -96,7 +96,7 @@ queryClient.setQueryData(directoryQuery().queryKey, groupByInitial(mainItems.map
 await writePage('search.html', '/search', undefined, '/search', [directoryQuery().queryKey])
 await writePage('account.html', '/account')
 
-// Only pages whose content really changes every build (menus and hours) carry <lastmod>; item pages, the directory, and legal pages omit it.
+// Only pages whose content really changes every build (menus and hours) carry <lastmod>; the directory and legal pages omit it. Item pages are noindex and stay out of the sitemap.
 const sitemap: Array<{ loc: string; lastmod?: string }> = [{ loc: `${SITE_URL}/`, lastmod: today }, { loc: `${SITE_URL}/hours`, lastmod: today }, { loc: `${SITE_URL}/search` }, { loc: `${SITE_URL}/privacy` }, { loc: `${SITE_URL}/terms` }]
 for (const hall of halls) {
   await queryClient.fetchQuery(hallMenuQuery(hall.id, today))
@@ -117,7 +117,6 @@ for (let start = 0; start < mainItems.length; start += 100) {
     queryClient.setQueryData(itemQuery(item.id).queryKey, withAliases(item, aliasesByMain.get(item.id) ?? []))
     queryClient.setQueryData(historyQuery(item.id).queryKey, histories.get(item.id) ?? [])
     await writePage(`items/${encodeURIComponent(item.id)}.html`, `/items/${item.id}`, item.name, `/items/${item.id}`, [itemQuery(item.id).queryKey, historyQuery(item.id).queryKey], undefined, itemDescription(item))
-    sitemap.push({ loc: `${SITE_URL}/items/${encodeURIComponent(item.id)}` })
     queryClient.removeQueries({ queryKey: ['item', item.id] })
     queryClient.removeQueries({ queryKey: ['history', item.id] })
   }

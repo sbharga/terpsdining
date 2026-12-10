@@ -10,6 +10,12 @@ describe('page SEO metadata', () => {
   })
 
 
+  it('marks item pages noindex but keeps their canonical', () => {
+    const seo = getPageSeo('/items/17', 'Biscuit')
+    expect(seo.robots).toBe('noindex,follow')
+    expect(seo.canonical).toBe(`${SITE_URL}/items/17`)
+  })
+
   it('marks missing routes, account, and the item shell noindex without a canonical', () => {
     expect(getPageSeo('/account').robots).toBe('noindex,follow')
     expect(getPageSeo('/missing-route').robots).toBe('noindex,follow')
